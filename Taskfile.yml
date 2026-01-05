@@ -1,0 +1,39 @@
+# https://taskfile.dev
+
+version: '3'
+
+vars:
+  GDK: /opt/toolchains/mars/m68k-elf
+
+tasks:
+  default:
+    cmds:
+      - task libs build
+    silent: true
+
+  libs:
+    status:
+      - test -f lib/json-20231013.jar
+    cmds:
+      - mkdir -p lib
+      - cowsay -f moose "getting json lib" || true
+      - wget -O lib/json-20231013.jar https://repo1.maven.org/maven2/org/json/json/20231013/json-20231013.jar
+    silent: true
+    generates:
+      - lib/json-20231013.jar
+
+  build:
+    cmds:
+      - mkdir -p bin
+      - cowsay -f moose "building..." || true
+      - >-
+        javac -cp "lib/json-20231013.jar:{{ .GDK }}/bin/rescomp.jar"
+        -d bin
+        src/sgdk/type/*.java
+        src/sgdk/rescomp/resource/*.java
+        src/sgdk/rescomp/processor/*.java
+        2>&1 | head -50
+      - echo "fin."
+    silent: true
+    generates:
+      - rescomp_ext.jar
