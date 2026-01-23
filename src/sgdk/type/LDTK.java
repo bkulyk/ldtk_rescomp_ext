@@ -244,11 +244,6 @@ public class LDTK {
           int tileIndex = (v == -1) ? 0 : v + 1;
           map[ind] = (Tile.TILE_ATTR_FULL(0, pFlag, vFlip, hFlip, 0) << 16) | tileIndex;
 
-          // Debug: print when priority is set
-          // if (pFlag && tileIndex != 0) {
-          //   System.out.println("🎯 Priority tile at (" + x + "," + y + ") tileIndex=" + tileIndex);
-          // }
-
           // Populate prioMap for each 8x8 tile within this metatile
           // Each metatile position needs to fill baseTileSize*baseTileSize entries in prioMap
           int prioInd = ((y * w * baseTileSize) * baseTileSize) + (x * baseTileSize);
@@ -276,8 +271,6 @@ public class LDTK {
       }
 
       for (JSONObject layer : layers) {
-        // System.out.println("🎁 -- work with layer " + layer.getString("__identifier") );
-
         final JSONArray autoTiles = layer.getJSONArray("autoLayerTiles");
         final JSONArray gridTiles = layer.getJSONArray("gridTiles");
 
@@ -520,7 +513,6 @@ public class LDTK {
       JSONArray entities = layer.getJSONArray("entityInstances");
 
       final Map<String, TField> tFields = new HashMap<>();
-      // System.out.println(entities.length());
 
       // get all objects
       for (int i = 0; i < entities.length(); i++ ) {
@@ -580,8 +572,6 @@ public class LDTK {
             tFields.put(name, new TField(name, TiledObjectType.fromString(type), value));
           }
         }
-
-        // System.out.println("🎄 " + tFields);
 
         // create object
         final SObject object = new SObject(index, baseObjectName, klass, x, y);
@@ -662,8 +652,9 @@ public class LDTK {
     private final int hPx;
     private final int w;
     private final int h;
+    private final int outputGridSize;
 
-    public LDTKIntGrid(String baseId, String file, String levelName, String layerName) throws Exception {
+    public LDTKIntGrid(String baseId, String file, String levelName, String layerName, int outputGridSize) throws Exception {
       this.file = file;
       this.levelName = levelName;
       this.layerName = layerName;
@@ -674,9 +665,16 @@ public class LDTK {
 
       this.wPx = level.getInt("pxWid");
       this.hPx = level.getInt("pxHei");
+
       this.gridSize = layer.getInt("__gridSize");
       this.w = wPx / gridSize;
       this.h = hPx / gridSize;
+      this.outputGridSize = outputGridSize;
+
+      // Validate that gridSize is a multiple of outputGridSize
+      if (gridSize % outputGridSize != 0) {
+        throw new Exception("Grid size (" + gridSize + ") must be a multiple of output grid size (" + outputGridSize + ")");
+      }
     }
 
     public ArrayList<Integer> getData() {
@@ -687,12 +685,12 @@ public class LDTK {
       // the grid size may be wrong though
       int[] rawData = this.getIntGridData(layer, size, w, h, file);
 
-      // might be stored as 16px grid, so need to convert to 8px
+      // might be stored at different grid size, so scale to output grid size
       return scaleGrid(rawData);
     }
 
     private int getScale() {
-      return gridSize / 8;  // How many 8px tiles per original tile
+      return gridSize / outputGridSize;  // How many output tiles per original tile
     }
 
     public int getScaledW() {

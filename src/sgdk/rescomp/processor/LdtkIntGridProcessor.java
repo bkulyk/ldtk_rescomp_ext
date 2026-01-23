@@ -32,6 +32,7 @@ public class LdtkIntGridProcessor implements Processor {
       System.out.println("  level_id          level id we want to extract map data from.");
       System.out.println("  layer_id          layer name we want to extract map data from.");
       System.out.println("  dimensions        \"2D\" or \"Flat\" (default)");
+      System.out.println("  grid_size         8, 16, 32 (8x8 default) pixel dimension for the output grid");
       return null;
     }
     // get resource id
@@ -45,9 +46,10 @@ public class LdtkIntGridProcessor implements Processor {
     final String levelName = fields[3];
     final String layerName = fields[4];
     final boolean is2D = !fields[5].equals("Flat");
+    final int gridSize = fields[6] == null ? 8 : Integer.parseInt(fields[6]);
 
     // get the grid from the level and convert to resource
-    LDTKIntGrid grid = new LDTKIntGrid(id, fileIn, levelName, layerName);
+    LDTKIntGrid grid = new LDTKIntGrid(id, fileIn, levelName, layerName, gridSize);
     final IntGrid resource = new IntGrid(id, grid.getData(), grid.getScaledW(), is2D);
 
     return resource;

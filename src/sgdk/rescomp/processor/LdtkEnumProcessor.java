@@ -20,8 +20,6 @@ public class LdtkEnumProcessor implements Processor {
 
   // @Override
   public Resource execute(String[] fields) throws Exception {
-    System.out.println(fields.length);
-
     if (fields.length < 3) {
       System.out.println("Wrong LDTK_ENUM definition");
       System.out.println("LDTK_ENUM name \"ldtk_file\" \"level_id\" \"layer_id\" [ts_compression [map_compression [map_base [ordering]]]]");
